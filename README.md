@@ -1,68 +1,130 @@
-# CodeIgniter 4 Application Starter
+## Superhero Reports — README
 
-## What is CodeIgniter?
+Proyecto en CodeIgniter 4 para generar reportes y gráficos sobre una base de datos de superhéroes.
+Contiene: formulario para PDF (Ej.1), gráficos por publisher (Ej.2) y promedio de peso por publisher en un gráfico de líneas (Ej.3).
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+1. ### Requisitos
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+- PHP 7.4+ (ideal PHP 8.x). Asegúrate de tener activadas extensiones: intl, mbstring, json, curl, xml, pdo_mysql/mysqli (o mysqlnd).
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- Composer instalado.
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+- Servidor web (Apache/XAMPP, Laragon o php spark serve).
 
-## Installation & updates
+- MySQL / MariaDB (o la DB que uses).
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+- Editor de código (VSCode, PhpStorm).
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
 
-## Setup
+2. ### Estructura importante (resumen)
+```
+app/
+  Controllers/
+    ReportesController.php         
+  Views/
+    reportes/
+      formulario.php               
+      pdf_superheroes.php          
+      publishers.php               
+      promedio_peso.php            
+app/Config/
+  Routes.php                                              
+```
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+3. ### Instalación paso a paso (Windows / XAMPP ejemplo)
 
-## Important Change with index.php
+- Proyecto en C:\xampp\htdocs\tarea6.
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+- Abrir PowerShell/CMD como Administrador.
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+- Desde el directorio del proyecto, instalar dependencias:
+```
+cd C:\xampp\htdocs\superherotarea6
+composer install
+```
 
-**Please** read the user guide for a better explanation of how CI4 works!
+- Instalar Dompdf (si no está en composer.json):
+```
+composer require dompdf/dompdf
+```
 
-## Repository Management
+4. ### Importar la base de datos
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+La BD está en la carpeta database dentro de una subcarpeta llamada `db `, asegurate de correr los archivos uno por uno para poder hacer que el sistema funcione.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+5. ### Configuración (App / .env / VirtualHost)
+- .env / configuración de entorno
 
-## Server Requirements
+- Copia env a .env y activa modo desarrollo:
+```
+CI_ENVIRONMENT = development
+```
+- Configurar base de datos en .env (recomendado) o en app/Config/Database.php
 
-PHP version 8.1 or higher is required, with the following extensions installed:
+- En .env (ejemplo):
+```
+database.default.hostname = localhost
+database.default.database = superhero
+database.default.username = root
+database.default.password = tu_password
+database.default.DBDriver = MySQLi
+```
+**baseURL**
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+En app/Config/App.php o .env:
+```
+public string $baseURL = 'http://superherotarea6.test/';  // 
+```
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
+- En .env:
+```
+app.baseURL = 'http://superherotarea6.test/'
+```
+### VirtualHost (XAMPP) + Hosts
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+En ```C:\Windows\System32\drivers\etc\hosts``` añade:
+`
+127.0.0.1 superherotarea6.test
+`
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+En ```C:\xampp\apache\conf\extra\httpd-vhosts.conf``` añade:
+```
+<VirtualHost *:80>
+    ServerName superherotarea6.test
+    DocumentRoot "C:/xampp/htdocs/tarea6/public"
+    <Directory "C:/xampp/htdocs/tarea6/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+- Reinicia Apache. (Si usas Laragon, coloca la carpeta en www y Laragon crea .test automáticamente).
+
+6. ### Rutas y uso (URLs de los 3 ejercicios)
+
+- Asegúrate de incluir estas rutas en app/Config/Routes.php:
+```
+// Formulario (Ejercicio 1)
+$routes->get('reportes/form', 'ReportesController::formulario');
+$routes->post('reportes/superheropdf', 'ReportesController::superheroesPdf');
+
+// Ejercicio 2 (checkbox publishers => gráficos por publisher)
+$routes->get('reportes/publishers', 'ReportesController::publishers');
+$routes->post('reportes/publishersData', 'ReportesController::publishersData');
+
+// Ejercicio 3 (checkbox publishers => promedio peso en un gráfico de línea)
+$routes->get('reportes/promedioPeso', 'ReportesController::promedioPesoView');                // vista con checkboxes
+$routes->post('reportes/promedioPesoPublishers', 'ReportesController::promedioPesoPorPublisherSeleccionados'); // endpoint JSON
+```
+Cómo abrir (ejemplos)
+
+Formulario PDF (Ej.1):
+http://superherotarea6.test/reportes/form
+
+Publishers (Ej.2):
+http://superherotarea6.test/reportes/publishers
+
+Promedio peso (Ej.3):
+http://superherotarea6.test/reportes/promedioPeso
+
